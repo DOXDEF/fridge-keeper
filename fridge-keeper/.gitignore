@@ -1,0 +1,22 @@
+# [R12] 비밀값, 의존성, DB 파일은 절대 Git에 올리지 않는다.
+
+# 실제 비밀값이 들어 있는 환경 변수 파일 (.env.example 만 커밋)
+.env
+
+# npm install 로 언제든 다시 받을 수 있는 의존성
+node_modules/
+
+# SQLite 데이터베이스 파일 (사용자 계정, 비밀번호 해시가 들어 있음)
+data/
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+
+# 테스트가 만드는 임시 DB
+tests/tmp/
+
+# OS / 에디터 잡파일
+.DS_Store
+Thumbs.db
+.vscode/

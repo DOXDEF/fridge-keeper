@@ -1,0 +1,28 @@
+{
+  "name": "fridge-keeper",
+  "version": "1.0.0",
+  "description": "냉장고 지킴이 - 자취생을 위한 냉장고 유통기한 관리 웹앱 (Advanced Web Programming 기말 프로젝트)",
+  "main": "server.js",
+  "private": true,
+  "scripts": {
+    "prestart": "node scripts/setup-env.js",
+    "start": "node server.js",
+    "seed": "node scripts/setup-env.js && node scripts/seed-demo.js",
+    "test": "node tests/run-all.js",
+    "test:login": "node tests/test-login.js",
+    "test:isolation": "node tests/test-isolation.js",
+    "test:logout": "node tests/test-logout.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "license": "ISC",
+  "dependencies": {
+    "bcrypt": "^6.0.0",
+    "better-sqlite3": "^13.2.0",
+    "dotenv": "^18.0.10",
+    "express": "^4.22.3",
+    "express-session": "^1.19.0",
+    "typeface-nanum-square-round": "^1.0.2"
+  }
+}

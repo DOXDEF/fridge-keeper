@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>냉장고 지킴이 | FridgeKeeper</title>
+  <!-- 무료 폰트: 나눔스퀘어라운드 (네이버, SIL OFL). 둥글고 따뜻하지만 장난스럽지 않은 글씨체.
+       npm 패키지(typeface-nanum-square-round)로 설치해 서버가 /fonts 로 직접 제공 → 인터넷 CDN 없이도 동작 -->
+  <link rel="stylesheet" href="/fonts/nanumsquareround.min.css">
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Crect x=%226%22 y=%222%22 width=%2220%22 height=%2228%22 rx=%225%22 fill=%22%23f8fbfa%22 stroke=%22%2317323b%22 stroke-width=%222.5%22/%3E%3Cpath d=%22M6 12h20M21 6v3M21 16v5%22 stroke=%22%2317323b%22 stroke-width=%222.5%22/%3E%3C/svg%3E">
+  <!-- type="module": import/export 를 쓰는 최신 자바스크립트. defer 처럼 HTML 을 다 읽은 뒤 실행된다 -->
+  <script type="module" src="/js/app.js"></script>
+</head>
+<body>
+  <!-- 언어 전환 버튼 (항상 오른쪽 위). 선택은 localStorage 에 저장된다 -->
+  <div class="lang-switch" role="group" aria-label="Language">
+    <button type="button" data-lang="ko">한국어</button>
+    <button type="button" data-lang="en">English</button>
+  </div>
+
+  <!-- =========================================================
+       1. 로그인 화면: 문이 닫힌 양문형 스마트 냉장고
+       왼쪽 문  = 사이트 이름과 소개 (냉장고 자석 메모)
+       오른쪽 문 = 스마트 스크린 안의 로그인 / 회원가입 폼
+       ========================================================= -->
+  <section id="login-screen" class="screen kitchen" aria-labelledby="brand-title">
+    <div class="fridge" id="fridge-closed">
+      <div class="fridge-light" aria-hidden="true"></div>
+
+      <div class="door door-left">
+        <div class="door-face">
+          <div class="brand">
+            <span class="brand-mark" aria-hidden="true"></span>
+            <h1 id="brand-title" data-i18n="app.name">냉장고 지킴이</h1>
+            <p class="tagline" data-i18n="login.tagline">사 놓고 잊어버린 음식, 버리기 전에 먼저 알려 드려요.</p>
+          </div>
+          <ul class="magnets">
+            <li class="magnet m1" data-i18n="login.m1">유통기한 D-day를 한눈에</li>
+            <li class="magnet m2" data-i18n="login.m2">보관법에 따라 달라지는 소비기한</li>
+            <li class="magnet m3" data-i18n="login.m3">자주 버리는 음식은 미리 경고</li>
+            <li class="magnet m4" data-i18n="login.m4">룸메이트와 냉장고 같이 쓰기</li>
+          </ul>
+          <p class="door-foot">Advanced Web Programming Final Project</p>
+        </div>
+        <span class="handle" aria-hidden="true"></span>
+      </div>
+
+      <div class="door door-right">
+        <span class="handle" aria-hidden="true"></span>
+        <div class="door-face">
+          <div class="smart-screen">
+            <div class="screen-status" aria-hidden="true">
+              <span class="clock" data-clock>--:--</span>
+              <span class="temps"><span data-i18n="temp.fridge">냉장 3°C</span><span data-i18n="temp.freezer">냉동 -18°C</span></span>
+            </div>
+            <p class="screen-hello" data-i18n="login.hello">어서 오세요. 오늘도 신선하게.</p>
+
+            <div class="screen-tabs" role="tablist">
+              <button type="button" role="tab" id="tab-login" aria-selected="true" data-auth-tab="login" data-i18n="login.tab.login">로그인</button>
+              <button type="button" role="tab" id="tab-register" aria-selected="false" data-auth-tab="register" data-i18n="login.tab.register">회원가입</button>
+            </div>
+
+            <!-- novalidate: 브라우저 기본 검사 대신 서버의 검증 메시지를 보여 주기 위해 -->
+            <form id="login-form" class="auth-form" novalidate>
+              <label><span data-i18n="field.email">이메일</span>
+                <input type="email" name="email" autocomplete="username" required maxlength="100">
+              </label>
+              <label><span data-i18n="field.password">비밀번호</span>
+                <input type="password" name="password" autocomplete="current-password" required maxlength="72">
+              </label>
+              <button type="submit" class="btn-screen" data-i18n="login.submit">문 열기</button>
+            </form>
+
+            <form id="register-form" class="auth-form" novalidate hidden>
+              <label><span data-i18n="field.name">이름</span>
+                <input type="text" name="name" autocomplete="nickname" required maxlength="30">
+              </label>
+              <label><span data-i18n="field.email">이메일</span>
+                <input type="email" name="email" autocomplete="username" required maxlength="100">
+              </label>
+              <label><span data-i18n="field.password">비밀번호</span>
+                <input type="password" name="password" autocomplete="new-password" required minlength="8" maxlength="72">
+                <small data-i18n="login.pwhint">8자 이상</small>
+              </label>
+              <button type="submit" class="btn-screen" data-i18n="register.submit">가입하고 문 열기</button>
+            </form>
+
+            <!-- 서버가 보낸 메시지를 그대로 표시하는 곳 [R11] -->
+            <p class="screen-msg" id="auth-msg" role="alert" aria-live="assertive"></p>
+          </div>
+          <div class="dispenser" aria-hidden="true"><span></span></div>
+        </div>
+      </div>
+    </div>
+    <div class="floor" aria-hidden="true"></div>
+  </section>
+
+  <!-- =========================================================
+       2. 앱 화면: 문이 열린 냉장고 내부
+       ┌ 왼쪽 문 안쪽 ┐┌──── 본체 ────┐┌ 오른쪽 문 안쪽 ┐
+       │ 도어 포켓    ││ 냉동실        ││ 스마트 패널    │
+       │              ││ 냉장 선반     ││ 오늘 먹을 것   │
+       │              ││ 채소칸        ││ 낭비 경고·메뉴 │
+       └──────────────┘└───────────────┘└────────────────┘
+                       [ 실온 바구니 ]
+       ========================================================= -->
+  <section id="app-screen" class="screen kitchen" hidden>
+    <header class="topbar">
+      <div class="topbar-brand"><span class="brand-mark small" aria-hidden="true"></span><strong data-i18n="app.name">냉장고 지킴이</strong></div>
+      <label class="fridge-picker">
+        <span class="sr-only" data-i18n="header.fridge">냉장고</span>
+        <select id="fridge-select"></select>
+      </label>
+      <form id="search-form" class="search" role="search">
+        <input type="search" name="q" data-i18n-placeholder="header.search" placeholder="음식 이름으로 찾기" maxlength="40">
+      </form>
+      <div class="user-chip">
+        <span id="user-name"></span>
+        <button type="button" id="logout-btn" class="btn-ghost" data-i18n="header.logout">로그아웃</button>
+      </div>
+    </header>
+
+    <main class="open-fridge" id="open-fridge">
+      <!-- 왼쪽 문 안쪽: 도어 포켓 -->
+      <aside class="inner-door left" aria-label="door">
+        <section class="zone door-bins" data-zone="door">
+          <header class="zone-head"><h2 data-i18n="zone.door">도어 포켓</h2><button type="button" class="zone-add" data-add-zone="door" data-i18n="zone.add">넣기</button></header>
+          <div class="zone-items"></div>
+        </section>
+      </aside>
+
+      <!-- 본체 -->
+      <div class="cabinet">
+        <section class="zone freezer" data-zone="freezer">
+          <header class="zone-head"><h2 data-i18n="zone.freezer">냉동실</h2><button type="button" class="zone-add" data-add-zone="freezer" data-i18n="zone.add">넣기</button></header>
+          <div class="zone-items"></div>
+        </section>
+        <section class="zone shelves" data-zone="shelf">
+          <header class="zone-head"><h2 data-i18n="zone.shelf">냉장 선반</h2><button type="button" class="zone-add" data-add-zone="shelf" data-i18n="zone.add">넣기</button></header>
+          <div class="zone-items"></div>
+        </section>
+        <section class="zone crisper" data-zone="crisper">
+          <header class="zone-head"><h2 data-i18n="zone.crisper">채소칸</h2><button type="button" class="zone-add" data-add-zone="crisper" data-i18n="zone.add">넣기</button></header>
+          <div class="zone-items"></div>
+        </section>
+        <p class="more-note" id="more-note" hidden></p>
+      </div>
+
+      <!-- 오른쪽 문 안쪽: 스마트 패널 -->
+      <aside class="inner-door right" aria-label="smart panel">
+        <div class="smart-screen panel-screen">
+          <div class="screen-status" aria-hidden="true">
+            <span class="clock" data-clock>--:--</span>
+            <span class="temps"><span data-i18n="temp.fridge">냉장 3°C</span><span data-i18n="temp.freezer">냉동 -18°C</span></span>
+          </div>
+          <button type="button" class="btn-screen add-main" data-action="add" data-i18n="menu.add">음식 넣기</button>
+
+          <section class="screen-block">
+            <h2 data-i18n="panel.today">오늘 먹어야 할 것</h2>
+            <ul class="today-list" id="today-list"></ul>
+          </section>
+
+          <section class="screen-block">
+            <h2 data-i18n="panel.warnings">낭비 경고</h2>
+            <ul class="warn-list" id="warn-list"></ul>
+          </section>
+
+          <nav class="screen-menu" aria-label="menu">
+            <button type="button" data-panel="shopping"><span class="ico">🛒</span><span data-i18n="menu.shopping">장보기 목록</span></button>
+            <button type="button" data-panel="report"><span class="ico">📊</span><span data-i18n="menu.report">낭비 리포트</span></button>
+            <button type="button" data-panel="list"><span class="ico">🔎</span><span data-i18n="menu.list">전체 목록</span></button>
+            <button type="button" data-panel="share"><span class="ico">👥</span><span data-i18n="menu.share">냉장고 공유</span></button>
+          </nav>
+        </div>
+      </aside>
+    </main>
+
+    <!-- 냉장고 옆 실온 바구니 -->
+    <section class="zone pantry" data-zone="pantry">
+      <header class="zone-head"><h2 data-i18n="zone.pantry">실온 바구니</h2><button type="button" class="zone-add" data-add-zone="pantry" data-i18n="zone.add">넣기</button></header>
+      <div class="zone-items"></div>
+    </section>
+  </section>
+
+  <!-- 큰 패널 (장보기 / 리포트 / 전체 목록 / 공유) : 냉장고 스마트 스크린을 크게 띄운 모양 -->
+  <div class="overlay" id="panel-overlay" hidden>
+    <div class="panel" role="dialog" aria-modal="true" aria-labelledby="panel-title">
+      <header class="panel-head">
+        <h2 id="panel-title"></h2>
+        <button type="button" class="btn-close" data-close-panel aria-label="close">✕</button>
+      </header>
+      <div class="panel-body" id="panel-body"></div>
+    </div>
+  </div>
+
+  <!-- 음식 추가·수정 / 상세 / 확인 창 -->
+  <dialog id="item-dialog" class="sheet"></dialog>
+  <dialog id="detail-dialog" class="sheet"></dialog>
+  <dialog id="confirm-dialog" class="sheet small"></dialog>
+
+  <!-- 서버 메시지 알림 [R11] -->
+  <div class="toasts" id="toasts" aria-live="polite"></div>
+</body>
+</html>
