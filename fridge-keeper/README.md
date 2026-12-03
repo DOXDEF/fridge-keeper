@@ -7,8 +7,8 @@ Advanced Web Programming 기말 프로젝트 (개인 프로젝트)
 
 | 항목 | 내용 |
 |---|---|
-| 이름 / 학번 | **(이름) / (학번)** ← 제출 전에 직접 채우기 |
-| 저장소 | (GitHub 저장소 링크) |
+| 이름 / 학번 | 김동원 / 20101202 |
+| 저장소 | https://github.com/DOXDEF/fridge-keeper/tree/main |
 | 실행 환경 | Node.js 18 이상 (GitHub Codespaces 기본 Node 에서 동작) |
 
 ---
